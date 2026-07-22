@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ava — AI MMM Excel Validation Assistant</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:ital,wght@0,300;0,400;0,600;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="bg-particles" id="bgParticles"></div>
+
+<!-- ===================== SPLASH SCREEN ===================== -->
+<div id="splash">
+  <div class="splash-particles" id="splashParticles"></div>
+  <div class="splash-content">
+    <div class="splash-logo"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+    <h1>Ava</h1>
+    <p>AI MMM Excel Validation Assistant</p>
+    <div class="splash-loader"><span></span><span></span><span></span></div>
+  </div>
+</div>
+
+<!-- ===================== WELCOME SCREEN ===================== -->
+<div id="welcomeScreen">
+  <div class="welcome-card glass">
+    <div class="welcome-avatar">
+      <div class="ava-avatar lg" data-state="ready">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2a1 1 0 0 1 1 1v1.06A7.002 7.002 0 0 1 19 11v1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-.17A3 3 0 0 1 16 19.83V20a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-.17A3 3 0 0 1 5.17 17H5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1v-1a7.002 7.002 0 0 1 6-6.94V3a1 1 0 0 1 1-1Z" fill="white"/><circle cx="9" cy="12" r="1.4" fill="#2F6FED"/><circle cx="15" cy="12" r="1.4" fill="#2F6FED"/></svg>
+        <span class="ava-dot"></span>
+      </div>
+    </div>
+    <h2 id="welcomeHeading">Hi, I'm Ava 👋</h2>
+    <p class="welcome-msg" id="welcomeMsg">
+      I help you validate Excel workbooks, catch data quality issues, and get your data ready for MMM analysis.<br><br>
+      Before we begin — <b>what should I call you?</b>
+    </p>
+    <div class="welcome-input-row">
+      <input type="text" id="welcomeNameInput" placeholder="Enter your name…" autocomplete="off" maxlength="40" />
+      <button class="btn btn-primary" id="welcomeContinueBtn"><i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+    <div class="welcome-skip"><button id="welcomeSkipBtn" type="button">Skip for now</button></div>
+  </div>
+</div>
+
+<!-- ===================== APP SHELL ===================== -->
+<div id="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="ava-avatar" data-state="ready" id="sidebarAvaAvatar">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2a1 1 0 0 1 1 1v1.06A7.002 7.002 0 0 1 19 11v1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-.17A3 3 0 0 1 16 19.83V20a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-.17A3 3 0 0 1 5.17 17H5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1v-1a7.002 7.002 0 0 1 6-6.94V3a1 1 0 0 1 1-1Z" fill="white"/><circle cx="9" cy="12" r="1.4" fill="#2F6FED"/><circle cx="15" cy="12" r="1.4" fill="#2F6FED"/></svg>
+        <span class="ava-dot"></span>
+      </div>
+      <div class="sidebar-brand-text">
+        <b>Ava</b>
+        <span>MMM Validation AI</span>
+      </div>
+    </div>
+
+    <button class="nav-item active" data-view="dashboard"><i class="fa-solid fa-gauge-high"></i>Dashboard</button>
+    <button class="nav-item" data-view="chat"><i class="fa-solid fa-comments"></i>Chat</button>
+    <button class="nav-item" data-view="workbook"><i class="fa-solid fa-file-arrow-up"></i>Workbook</button>
+    <button class="nav-item" data-view="validation"><i class="fa-solid fa-clipboard-check"></i>Validation</button>
+    <button class="nav-item" data-view="reports"><i class="fa-solid fa-file-export"></i>Reports</button>
+    <button class="nav-item" data-view="history"><i class="fa-solid fa-clock-rotate-left"></i>History<span class="nav-badge" id="historyBadge">0</span></button>
+    <button class="nav-item" data-view="settings"><i class="fa-solid fa-gear"></i>Settings</button>
+
+    <div class="sidebar-foot">Signed in as <b id="sidebarUserName">Guest</b></div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <h2 id="topbarTitle">Dashboard</h2>
+      <div class="topbar-right">
+        <div class="status-pill" id="headerStatus"><span class="status-dot"></span><span>Ready</span></div>
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+        <button class="icon-btn" id="menuToggleBtn" title="Menu" style="display:none"><i class="fa-solid fa-bars"></i></button>
+      </div>
+    </header>
+
+    <div class="view-scroll">
+
+      <!-- ===================== DASHBOARD VIEW ===================== -->
+      <section class="view active" id="view-dashboard">
+        <div class="dash-hero glass">
+          <div>
+            <h1 id="dashHeroTitle">Welcome back 👋</h1>
+            <p id="dashHeroSub">Upload a workbook and I'll check it for MMM-readiness — dates, duplicates, blanks, formulas, and more.</p>
+          </div>
+          <button class="btn btn-primary btn-lg" data-goto="workbook"><i class="fa-solid fa-file-arrow-up"></i> Upload Workbook</button>
+        </div>
+
+        <div id="dashEmpty" class="panel glass empty-dash">
+          <div class="empty-dash-inner">
+            <div class="empty-illustration"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <h3 id="dashEmptyHeading">Hello 👋</h3>
+            <p id="dashEmptySub">Upload a workbook and I'll check it for MMM-readiness — dates, duplicates, blanks, formulas, and more. Once validated, your quality score, KPIs, and recommendations will appear here.</p>
+            <div class="empty-dash-actions">
+              <button class="btn btn-primary" data-goto="workbook"><i class="fa-solid fa-file-arrow-up"></i> Upload Workbook</button>
+              <button class="btn" data-goto="chat"><i class="fa-solid fa-comments"></i> Ask Ava Anything</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="dashContent" hidden>
+          <div class="kpi-grid reveal-block" id="kpiGrid"></div>
+
+          <div class="grid-2 reveal-block">
+            <div class="panel glass">
+              <div class="panel-heading"><i class="fa-solid fa-folder-open"></i><h3>Workbook Overview</h3></div>
+              <div class="overview-grid" id="overviewGrid"></div>
+            </div>
+            <div class="panel glass">
+              <div class="panel-heading"><i class="fa-solid fa-list-check"></i><h3>Recommended Next Steps</h3></div>
+              <div id="recoCallout"></div>
+              <div class="reco-list" id="recoList"></div>
+            </div>
+          </div>
+
+          <div class="panel glass reveal-block">
+            <div class="panel-heading"><i class="fa-solid fa-triangle-exclamation"></i><h3>Error Dashboard</h3></div>
+            <p class="panel-sub">Click a card to jump to those issues in the Validation view.</p>
+            <div class="error-cards" id="errorCards"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== CHAT VIEW ===================== -->
+      <section class="view" id="view-chat">
+        <div class="panel glass chat-panel">
+          <div class="chat-window" id="chatWindow"></div>
+          <div class="suggested-prompts" id="suggestedPrompts"></div>
+          <div class="chat-quickrules" id="quickRules">
+            <button class="chip" data-rule="columns">+ Required columns</button>
+            <button class="chip" data-rule="date">+ Date rule</button>
+            <button class="chip" data-rule="mandatory">+ Mandatory field</button>
+            <button class="chip" data-rule="noformula">+ No formulas</button>
+            <button class="chip" data-rule="unique">+ Unique column</button>
+            <button class="chip" data-rule="boolean">+ Boolean column</button>
+            <button class="chip" data-rule="reset">Reset rules</button>
+            <button class="chip" id="clearChatBtn"><i class="fa-solid fa-trash"></i> Clear chat</button>
+          </div>
+          <div class="chat-input-bar">
+            <form class="chat-input-row" id="chatForm">
+              <input type="text" id="chatInput" placeholder="Ask Ava anything, or define a rule…" autocomplete="off" />
+              <button type="submit" class="send-btn" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== WORKBOOK VIEW ===================== -->
+      <section class="view" id="view-workbook">
+        <div class="panel glass upload-panel">
+          <div class="panel-heading"><i class="fa-solid fa-file-arrow-up"></i><h2>Upload Workbook</h2></div>
+
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" accept=".xlsx,.xls" hidden />
+            <i class="fa-solid fa-cloud-arrow-up dz-icon"></i>
+            <p class="dz-title">Drag &amp; drop your Excel file</p>
+            <p class="dz-sub">.xlsx or .xls — or click to browse</p>
+            <button class="btn btn-primary" id="browseBtn" type="button">Browse File</button>
+          </div>
+
+          <div class="file-info" id="fileInfo" hidden>
+            <div class="file-info-row">
+              <i class="fa-solid fa-file-excel"></i>
+              <div>
+                <p class="file-name" id="fileName">—</p>
+                <p class="file-meta" id="fileMeta">—</p>
+              </div>
+            </div>
+            <div class="upload-bar" id="uploadBar" hidden><div class="upload-bar-fill" id="uploadBarFill"></div></div>
+            <button class="btn btn-block btn-primary" id="validateBtn" type="button" style="margin-top:14px">
+              <i class="fa-solid fa-magnifying-glass-chart"></i> Validate Workbook
+            </button>
+          </div>
+
+          <div class="progress-list" id="progressList" hidden></div>
+        </div>
+      </section>
+
+      <!-- ===================== VALIDATION VIEW ===================== -->
+      <section class="view" id="view-validation">
+        <section class="panel glass summary-panel" id="summaryPanel" hidden>
+          <div class="panel-heading"><i class="fa-solid fa-clipboard-check"></i><h2>Validation Summary</h2></div>
+          <div class="summary-grid" id="summaryGrid"></div>
+          <div class="issue-breakdown" id="issueBreakdown"></div>
+          <div class="column-types-heading" id="columnTypesHeading" hidden><i class="fa-solid fa-wand-magic-sparkles"></i><span>Auto-detected column types</span></div>
+          <div class="column-types-grid" id="columnTypesGrid" hidden></div>
+        </section>
+
+        <section class="panel glass preview-panel" id="previewPanel" hidden>
+          <div class="panel-heading"><i class="fa-solid fa-table-cells"></i><h2>Data Preview</h2><div class="preview-tabs" id="previewTabs"></div></div>
+          <div id="previewTableWrap"></div>
+        </section>
+
+        <section class="panel glass results-panel" id="resultsPanel" hidden>
+          <div class="panel-heading"><i class="fa-solid fa-table-list"></i><h2>Validation Results</h2><div class="results-filter" id="resultsFilter"></div></div>
+          <div class="table-wrap">
+            <table class="results-table" id="resultsTable">
+              <thead><tr><th>Sheet</th><th>Cell</th><th>Column</th><th>Issue Type</th><th>Details</th><th>Severity</th></tr></thead>
+              <tbody id="resultsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="download-bar" id="downloadBar" hidden>
+          <div>
+            <p class="download-title">Highlighted workbook ready</p>
+            <p class="download-sub">Errors are color-coded directly inside your Excel file.</p>
+          </div>
+          <button class="btn btn-primary btn-lg" id="downloadBtn"><i class="fa-solid fa-download"></i> Download Highlighted Excel</button>
+        </section>
+
+        <div id="validationEmpty" class="panel glass empty-dash">
+          <i class="fa-solid fa-clipboard-list"></i>
+          <h3>No validation yet</h3>
+          <p>Upload and validate a workbook to see results here.</p>
+          <button class="btn btn-primary" data-goto="workbook" style="margin-top:10px">Go to Workbook</button>
+        </div>
+      </section>
+
+      <!-- ===================== REPORTS VIEW ===================== -->
+      <section class="view" id="view-reports">
+        <div class="panel glass">
+          <div class="panel-heading"><i class="fa-solid fa-file-export"></i><h2>Export Reports</h2></div>
+          <p class="panel-sub">Export your latest validation in the format you need.</p>
+          <div class="reports-grid">
+            <div class="report-card glass">
+              <i class="fa-solid fa-file-excel"></i>
+              <h4>Highlighted Excel</h4>
+              <p>Original workbook with issues color-coded in place.</p>
+              <button class="btn btn-primary btn-block" id="reportExcelBtn">Download .xlsx</button>
+            </div>
+            <div class="report-card glass">
+              <i class="fa-solid fa-file-pdf"></i>
+              <h4>PDF Summary</h4>
+              <p>Printable summary of quality score, KPIs and recommendations.</p>
+              <button class="btn btn-primary btn-block" id="reportPdfBtn">Generate PDF</button>
+            </div>
+            <div class="report-card glass">
+              <i class="fa-solid fa-file-csv"></i>
+              <h4>CSV Issues</h4>
+              <p>Full list of validation issues as a spreadsheet-friendly CSV.</p>
+              <button class="btn btn-primary btn-block" id="reportCsvBtn">Download .csv</button>
+            </div>
+            <div class="report-card glass">
+              <i class="fa-solid fa-file-code"></i>
+              <h4>JSON Report</h4>
+              <p>Machine-readable summary + issues for pipelines or APIs.</p>
+              <button class="btn btn-primary btn-block" id="reportJsonBtn">Download .json</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== HISTORY VIEW ===================== -->
+      <section class="view" id="view-history">
+        <div class="panel glass">
+          <div class="panel-heading"><i class="fa-solid fa-clock-rotate-left"></i><h2>Validation History</h2></div>
+          <div class="history-search"><input type="text" id="historySearch" placeholder="Search by workbook name…" /></div>
+          <div id="historyList"></div>
+          <div id="historyEmpty" class="empty-state">No validations yet — your history will appear here.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SETTINGS VIEW ===================== -->
+      <section class="view" id="view-settings">
+        <div class="panel glass">
+          <div class="panel-heading"><i class="fa-solid fa-gear"></i><h2>Settings</h2></div>
+
+          <div class="settings-row">
+            <div><div class="sr-label">Your name</div><div class="sr-sub">Ava will use this throughout the session.</div></div>
+            <input type="text" id="settingsNameInput" maxlength="40" />
+          </div>
+
+          <div class="settings-row">
+            <div><div class="sr-label">Theme</div><div class="sr-sub">Light or dark interface.</div></div>
+            <div class="theme-toggle">
+              <button data-theme-choice="light"><i class="fa-solid fa-sun"></i> Light</button>
+              <button data-theme-choice="dark"><i class="fa-solid fa-moon"></i> Dark</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div><div class="sr-label">Flag formulas by default</div><div class="sr-sub">New sessions will flag formulas as issues.</div></div>
+            <label class="switch"><input type="checkbox" id="settingsFormulaSwitch" checked><span class="slider"></span></label>
+          </div>
+
+          <div class="settings-row">
+            <div><div class="sr-label">Notifications</div><div class="sr-sub">Show a success toast after validation completes.</div></div>
+            <label class="switch"><input type="checkbox" id="settingsNotifSwitch" checked><span class="slider"></span></label>
+          </div>
+
+          <div class="settings-row">
+            <div><div class="sr-label">Clear all data</div><div class="sr-sub">Removes history, saved name, and preferences from this browser.</div></div>
+            <button class="btn" id="settingsClearBtn"><i class="fa-solid fa-trash"></i> Clear</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="js/intelligence.js"></script>
+<script src="js/insights.js"></script>
+<script src="js/validator.js"></script>
+<script src="js/excel.js"></script>
+<script src="js/ava.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
